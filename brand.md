@@ -1,4 +1,4 @@
-# Brand — Ìròyìn
+# Brand — Alo
 
 _Status: deferred_
 
