@@ -279,7 +279,7 @@ export function ReviewWorkspace({ caseId }: { caseId: string }) {
                 ))}
               </div>
             ) : <p>Loading verified channels…</p>}
-            <div className="no-submit-note"><AlertCircle size={16} /> Ìròyìn never sends your report to an agency. You choose the channel and submit it yourself.</div>
+            <div className="no-submit-note"><AlertCircle size={16} /> Alo never sends your report to an agency. You choose the channel and submit it yourself.</div>
           </section>
         </aside>
       </div>
