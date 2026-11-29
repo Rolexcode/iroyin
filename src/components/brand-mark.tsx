@@ -2,9 +2,9 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <span className="brand-lockup">
       <span className="brand-symbol" aria-hidden="true">
-        <span className="brand-glyph">ÌR</span>
+        <span className="brand-glyph">A</span>
       </span>
-      <span className="brand-word">Ìròyìn</span>
+      <span className="brand-word">Alo</span>
       {!compact && <span className="brand-meaning">Voice workspace</span>}
     </span>
   );
