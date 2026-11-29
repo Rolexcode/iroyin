@@ -19,10 +19,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Ìròyìn — Speak how you speak. Understand anything.",
-    template: "%s · Ìròyìn",
+    default: "Alo — Speak naturally. Make every word useful.",
+    template: "%s · Alo",
   },
-  description: "A voice-first understanding layer for Nigerian code-switched speech: explain, express, and report without translating yourself first.",
+  description: "A voice-first workspace for Nigerian code-switched speech. Transcribe naturally, understand the meaning, express yourself clearly, or turn speech into a structured record.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
