@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return apiError(400, "invalid_clarification", "A case, missing field, and concise answer are required.");
   const expected = nextClarification(parsed.data.caseFile);
   if (!expected || expected.field !== parsed.data.field) {
-    return apiError(409, "unexpected_clarification", "Answer the next missing critical detail shown by Ìròyìn.");
+    return apiError(409, "unexpected_clarification", "Answer the next missing critical detail shown by Alo.");
   }
   const caseFile = applyClarification(
     parsed.data.caseFile,
