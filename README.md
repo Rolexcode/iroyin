@@ -1,20 +1,20 @@
-# Ìròyìn
+# Alo
 
-**Speak naturally. Leave a record you trust.**
+**Your voice, made useful.**
 
-Ìròyìn is a voice-first public-service reporting assistant for Nigerian code-switched speech. A person can speak in Pidgin–English, Yorùbá–English, or preview Igbo–English, review Sahara by Intron's transcript, and then explain, express, or structure the account into a report they can correct, verify, export, and route through an official channel.
+Alo is a voice-first workspace built around the way people actually speak. It turns Pidgin–English, Yorùbá–English, and preview Igbo–English speech into a transcript people can review, understand, and express more clearly—or shape into a structured record when they need one.
 
 - Live app: https://iroyin.vercel.app
-- Track: Legal & Public Services
+- Product: Voice transcription, understanding, expression, and structured reporting
 - Benchmark pilot: [docs/pilot-benchmark-2026-09-15.md](docs/pilot-benchmark-2026-09-15.md)
 - Responsible AI: [docs/responsible-ai.md](docs/responsible-ai.md)
 - Submission pack and demo script: [docs/submission-2026-09-15.html](docs/submission-2026-09-15.html)
 
 ## Why it exists
 
-Public complaints often begin as speech, not a polished form. People who naturally code-switch may have to translate themselves, choose formal language, and remember exact details before a system will accept their account. That adds friction precisely when the event is stressful or high-stakes.
+People think and communicate in speech long before they turn their thoughts into polished text. Speakers who naturally code-switch can be forced to translate themselves, choose formal language, or reorganise their thoughts before a tool can help them. Alo reduces that friction.
 
-Ìròyìn uses Sahara where it is especially valuable: at the first mile, where the speaker's natural code-switched voice becomes the source record. The transcript stays visible and editable; the product then preserves evidence, asks for missing critical facts, and keeps submission under the reporter's control.
+Alo uses Sahara at the first mile: turning a speaker's natural, code-switched voice into a source transcript. That transcript stays visible and editable. From there, people can understand difficult language, express the same thought in a chosen register, or create a structured report with evidence and human review.
 
 ## What works
 
@@ -94,7 +94,7 @@ The complete benchmark remains gated until the selected audio, human reference-s
 
 ## Responsible use
 
-Ìròyìn does not provide legal advice, decide whether an allegation is true, or submit complaints on a person's behalf. AI transcription can be wrong. The interface preserves the source transcript, requires human review for high-stakes reports, marks the evidence behind extracted facts, and blocks verification when required details are missing.
+Alo does not provide legal advice, decide whether an allegation is true, or submit complaints on a person's behalf. AI transcription can be wrong. The interface preserves the source transcript, requires human review for high-stakes reports, marks the evidence behind extracted facts, and blocks verification when required details are missing.
 
 See [docs/responsible-ai.md](docs/responsible-ai.md) for the full data, safety, and limitation statement.
 
