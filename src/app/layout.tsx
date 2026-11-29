@@ -17,12 +17,46 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = "https://usealo.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  applicationName: "Alo",
   title: {
-    default: "Alo — Speak naturally. Make every word useful.",
+    default: "Alo — Voice Transcription & Speech Workspace",
     template: "%s · Alo",
   },
-  description: "A voice-first workspace for Nigerian code-switched speech. Transcribe naturally, understand the meaning, express yourself clearly, or turn speech into a structured record.",
+  description:
+    "Alo turns natural speech into useful text. Transcribe Nigerian Pidgin and code-switched speech, clarify your thoughts, and create structured records from your voice.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    siteName: "Alo",
+    title: "Alo — Your voice, made useful",
+    description:
+      "A voice-first workspace to transcribe naturally, understand meaning, express yourself clearly, and turn speech into structured records.",
+    locale: "en_NG",
+  },
+  twitter: {
+    card: "summary",
+    title: "Alo — Your voice, made useful",
+    description:
+      "Turn natural speech into useful text, clearer thoughts, and structured records.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
