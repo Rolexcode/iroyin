@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle2, Cloud, FileLock2 } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Benchmark methodology",
-  description: "The amended v1.1 Ìròyìn benchmark protocol, scoring rules, and provenance requirements.",
+  description: "The amended v1.1 Alo benchmark protocol, scoring rules, and provenance requirements.",
 };
 
 const weights = [
