@@ -13,7 +13,7 @@ export default function Home() {
     <div className="site-shell workspace-layout">
       <aside className="workspace-intro" aria-labelledby="workspace-title">
         <p className="section-kicker">Made for the way you speak</p>
-        <h1 id="workspace-title">Speak naturally.<br /><span>Leave a record you trust.</span></h1>
+        <h1 id="workspace-title">Speak naturally.<br /><span>Make every word useful.</span></h1>
         <p className="workspace-description">Turn Pidgin-, Yorùbá-, or preview Igbo-English speech into a checked transcript, a clearer explanation, or a verified incident report.</p>
         <div className="outcome-list" aria-label="What you can do after speaking">
           {outcomes.map(({ icon: Icon, title, copy }) => (
