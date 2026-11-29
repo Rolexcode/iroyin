@@ -137,7 +137,7 @@ export function formatPlainTextReport(caseFile: IroyinCase): string {
     .map((fact) => `${fact.label}: ${fact.value}`)
     .join("\n");
   return [
-    "ÌRÒYÌN INCIDENT REPORT",
+    "ALO INCIDENT REPORT",
     `Reference: ${caseFile.caseId}`,
     `Category: ${SCENARIOS[caseFile.scenario].label}`,
     `Created: ${new Date(caseFile.createdAt).toLocaleString("en-NG")}`,
