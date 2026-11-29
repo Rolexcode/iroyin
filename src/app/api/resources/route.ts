@@ -11,6 +11,6 @@ export async function GET(request: Request) {
   if (!parsed.success) return apiError(400, "invalid_scenario", "Choose one of the supported report categories.");
   return NextResponse.json({
     resources: VERIFIED_RESOURCES.filter((resource) => resource.scenario === parsed.data).slice(0, 3),
-    disclaimer: "These are official information or complaint channels, not endorsements or legal advice. Ìròyìn never submits automatically.",
+    disclaimer: "These are official information or complaint channels, not endorsements or legal advice. Alo never submits automatically.",
   });
 }
