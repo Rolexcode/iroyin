@@ -71,7 +71,7 @@ export async function transcribeWithSahara(
   apiKey: string,
 ): Promise<IntronResult> {
   const form = new FormData();
-  form.append("audio_file_name", file.name || `iroyin-${Date.now()}`);
+  form.append("audio_file_name", file.name || `alo-${Date.now()}`);
   form.append("audio_file_blob", file, file.name);
   form.append("use_language_asr_input", languageCode(languagePair));
 
