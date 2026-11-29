@@ -61,7 +61,7 @@ export async function POST(request: Request) {
   let y = 786;
   const margin = 54;
 
-  page.drawText("IROYIN", { x: margin, y, size: 22, font: bold, color: rgb(0.10, 0.13, 0.12) });
+  page.drawText("ALO", { x: margin, y, size: 22, font: bold, color: rgb(0.10, 0.13, 0.12) });
   page.drawText("Verified incident record", { x: margin, y: y - 22, size: 9, font: regular, color: rgb(0.35, 0.39, 0.37) });
   page.drawLine({ start: { x: margin, y: y - 38 }, end: { x: 541, y: y - 38 }, thickness: 1, color: rgb(0.85, 0.35, 0.22) });
   y -= 65;
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
       page = document.addPage([595.28, 841.89]);
       y = 786;
     }
-    const isHeading = ["IROYIN INCIDENT REPORT", "SUMMARY", "REPORTED FACTS"].includes(line);
+    const isHeading = ["ALO INCIDENT REPORT", "SUMMARY", "REPORTED FACTS"].includes(line);
     page.drawText(line, {
       x: margin,
       y,
