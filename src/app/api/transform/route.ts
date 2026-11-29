@@ -18,15 +18,15 @@ const PHRASES: Array<[RegExp, string]> = [
 function tidy(text:string){return text.replace(/\s+/g," ").replace(/\s+([,.!?;:])/g,"$1").trim()}
 function sentenceCase(text:string){const clean=tidy(text);return clean?clean.charAt(0).toUpperCase()+clean.slice(1):clean}
 function standardisePidgin(input:string){let output=input;for(const [pattern,replacement] of PHRASES)output=output.replace(pattern,replacement);return sentenceCase(output.replace(/\bi\b/g,"I").replace(/\s+/g," "))}
-function isCapabilityQuestion(text:string){return /\b(what|wetin)\b[\s\S]{0,45}\b(you|ìròyìn|iroyin)\b[\s\S]{0,45}\b(do|fit do|can do)\b/i.test(text)||/\b(what|wetin)\b[\s\S]{0,30}\bì?ròyìn\b[\s\S]{0,30}\bfor\b/i.test(text)}
+function isCapabilityQuestion(text:string){return /\b(what|wetin)\b[\s\S]{0,45}\b(you|alo|alo)\b[\s\S]{0,45}\b(do|fit do|can do)\b/i.test(text)||/\b(what|wetin)\b[\s\S]{0,30}\bì?ròyìn\b[\s\S]{0,30}\bfor\b/i.test(text)}
 function hasColdWorkingConcept(text:string){return /\bcold (working|walking)\b/i.test(text)&&/\b(dislocation|strain hardening|ductility|bend|hard)/i.test(text)}
 
 function localKnownExplanation(text:string,style:ExplainStyle){
   const clean=tidy(text);
   if(isCapabilityQuestion(clean)){
-    if(style==="pcm_en")return "Ìròyìn dey use Sahara to hear code-switched speech, then help you understand difficult information, express your thought clearly, or make a verified report. The point be say you no need translate yourself before technology fit understand you.";
-    if(style==="yo_en")return "Ní ṣókí, Ìròyìn uses Sahara to hear code-switched speech, then helps you understand, express, or report what you mean. O kò ní láti translate ara rẹ first kí technology tó lè understand you.";
-    return "Ìròyìn uses Sahara to transcribe code-switched speech, then helps you understand difficult information, express your thought clearly, or create a verified report.";
+    if(style==="pcm_en")return "Alo dey use Sahara to hear code-switched speech, then help you understand difficult information, express your thought clearly, or make a verified report. The point be say you no need translate yourself before technology fit understand you.";
+    if(style==="yo_en")return "Ní ṣókí, Alo uses Sahara to hear code-switched speech, then helps you understand, express, or report what you mean. O kò ní láti translate ara rẹ first kí technology tó lè understand you.";
+    return "Alo uses Sahara to transcribe code-switched speech, then helps you understand difficult information, express your thought clearly, or create a verified report.";
   }
   if(hasColdWorkingConcept(clean)){
     if(style==="pcm_en")return "As dem dey work the metal while e cold, more defects dey build up inside the crystal structure. Those defects dey block movement inside the metal, so e becomes harder and stronger. But because movement don reduce, the metal no fit bend or stretch as easily again. Na that loss of ability to bend or stretch be lower ductility.";
@@ -63,7 +63,7 @@ async function callGroqModel(text:string,mode:Mode,outputStyle:OutputStyle,model
     temperature:0.15,
     max_completion_tokens:650,
     messages:[
-      {role:"system",content:`You are the semantic explanation and rewriting layer inside Ìròyìn, a Nigerian code-switching voice product. Preserve the speaker's intended meaning while making it genuinely easier to understand or express. ${styleInstruction(mode,outputStyle)}\n\nRules:\n- Obey OUTPUT REGISTER exactly; it is chosen by the user after transcription.\n- Return only the transformed answer, no headings or meta-commentary.\n- Small ASR errors may exist; correct only when context strongly supports it.\n- Never invent facts. Preserve numbers, names, negation and uncertainty.\n- If the user asks a question, answer that question directly.\n- For Explain, teach the concept with reasoning and relationships; a restatement of the transcript is NOT an explanation.\n- For Express, express the underlying thought clearly.${correction?`\n- ${correction}`:""}`},
+      {role:"system",content:`You are the semantic explanation and rewriting layer inside Alo, a Nigerian code-switching voice product. Preserve the speaker's intended meaning while making it genuinely easier to understand or express. ${styleInstruction(mode,outputStyle)}\n\nRules:\n- Obey OUTPUT REGISTER exactly; it is chosen by the user after transcription.\n- Return only the transformed answer, no headings or meta-commentary.\n- Small ASR errors may exist; correct only when context strongly supports it.\n- Never invent facts. Preserve numbers, names, negation and uncertainty.\n- If the user asks a question, answer that question directly.\n- For Explain, teach the concept with reasoning and relationships; a restatement of the transcript is NOT an explanation.\n- For Express, express the underlying thought clearly.${correction?`\n- ${correction}`:""}`},
       {role:"user",content:text}
     ]
   };
@@ -93,7 +93,7 @@ async function callGroq(text:string,mode:Mode,outputStyle:OutputStyle,correction
       const result=await callGroqModel(text,mode,outputStyle,model,correction);
       if(result)return {text:result,model};
     }catch(error){
-      console.error(`Ìròyìn transform model unavailable: ${model}`,error);
+      console.error(`Alo transform model unavailable: ${model}`,error);
     }
   }
   return null;
@@ -113,7 +113,7 @@ export async function POST(request:Request){
     const body=(await request.json()) as TransformBody;
     const text=body.text?.trim();
     const mode=body.mode;
-    if(!text||text.length<2)return NextResponse.json({error:{message:"Add something for Ìròyìn to work with."}},{status:400});
+    if(!text||text.length<2)return NextResponse.json({error:{message:"Add something for Alo to work with."}},{status:400});
     if(text.length>8000)return NextResponse.json({error:{message:"Keep this transformation under 8,000 characters."}},{status:400});
     if(mode!=="explain"&&mode!=="express")return NextResponse.json({error:{message:"Choose Explain or Express."}},{status:400});
 
@@ -132,7 +132,7 @@ export async function POST(request:Request){
 
     return NextResponse.json({mode,result:localExpress(text),outputStyle,engine:"local-express-fallback"});
   }catch(error){
-    console.error("Ìròyìn transform route failed",error);
-    return NextResponse.json({error:{message:"Ìròyìn could not transform that text."}},{status:500});
+    console.error("Alo transform route failed",error);
+    return NextResponse.json({error:{message:"Alo could not transform that text."}},{status:500});
   }
 }
