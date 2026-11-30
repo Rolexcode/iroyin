@@ -2,7 +2,7 @@ import { readJsonSafely } from "../api";
 import { INTRON_LANGUAGE_CODES } from "../constants";
 import type { LanguagePair } from "../types";
 
-const INTRON_SYNC_URL = "https://infer.voice.intron.io/file/v1/upload/sync";
+const INTRON_UPLOAD_URL = "https://infer.voice.intron.io/file/v1/upload";
 const INTRON_STATUS_URL = "https://infer.voice.intron.io/file/v1/status";
 
 type IntronData = {
@@ -35,7 +35,7 @@ function normalizePayload(payload: unknown, responseStatus: number): IntronResul
   const parsed = (payload ?? {}) as IntronPayload;
   const data = parsed.data ?? {};
   const providerStatus = data.processing_status ?? parsed.status ?? `HTTP_${responseStatus}`;
-  if (data.audio_transcript && providerStatus === "FILE_TRANSCRIBED") {
+  if (data.audio_transcript && providerStatus !== "FILE_PROCESSING_FAILED") {
     return {
       state: "complete",
       fileId: data.file_id ?? null,
@@ -45,7 +45,12 @@ function normalizePayload(payload: unknown, responseStatus: number): IntronResul
       message: parsed.message,
     };
   }
-  if (["FILE_QUEUED", "FILE_PENDING", "FILE_PROCESSING"].includes(providerStatus) || responseStatus === 503) {
+  if (
+    ["FILE_QUEUED", "FILE_PENDING", "FILE_PROCESSING"].includes(providerStatus) ||
+    (Boolean(data.file_id) && ["Ok", "OK", "HTTP_200"].includes(providerStatus)) ||
+    responseStatus === 202 ||
+    responseStatus === 503
+  ) {
     return {
       state: "processing",
       fileId: data.file_id ?? null,
@@ -75,11 +80,11 @@ export async function transcribeWithSahara(
   form.append("audio_file_blob", file, file.name);
   form.append("use_language_asr_input", languageCode(languagePair));
 
-  const response = await fetch(INTRON_SYNC_URL, {
+  const response = await fetch(INTRON_UPLOAD_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}` },
     body: form,
-    signal: AbortSignal.timeout(125_000),
+    signal: AbortSignal.timeout(60_000),
     cache: "no-store",
   });
   const payload = await readJsonSafely(response);
