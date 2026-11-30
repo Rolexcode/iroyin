@@ -59,31 +59,49 @@ async function requestNativeVoiceWithRetry(text: string, language: VoiceLanguage
   }
 }
 
-function playAudio(audio: HTMLAudioElement, url: string, setCancel: (cancel: (() => void) | null) => void) {
-  return new Promise<void>(async (resolve, reject) => {
-    let settled = false;
-    const cleanup = () => {
+async function playAudio(audio: HTMLAudioElement, url: string, setCancel: (cancel: (() => void) | null) => void) {
+  let settled = false;
+  let rejectPlayback: (error: Error) => void = () => undefined;
+  const ended = new Promise<void>((resolve, reject) => {
+    rejectPlayback = reject;
+    audio.onended = () => {
+      if (settled) return;
+      settled = true;
       audio.onended = null;
       audio.onerror = null;
       setCancel(null);
+      resolve();
     };
-    const finish = (error?: Error) => {
+    audio.onerror = () => {
       if (settled) return;
       settled = true;
-      cleanup();
-      error ? reject(error) : resolve();
+      audio.onended = null;
+      audio.onerror = null;
+      setCancel(null);
+      reject(new Error("This audio segment could not be played."));
     };
-    setCancel(() => finish(new Error("Playback stopped")));
-    audio.onended = () => finish();
-    audio.onerror = () => finish(new Error("This audio segment could not be played."));
-    audio.src = url;
-    audio.load();
-    try {
-      await audio.play();
-    } catch (error) {
-      finish(error instanceof Error ? error : new Error("Playback could not start."));
-    }
   });
+  setCancel(() => {
+    if (settled) return;
+    settled = true;
+    audio.onended = null;
+    audio.onerror = null;
+    rejectPlayback(new Error("Playback stopped"));
+  });
+  audio.src = url;
+  audio.load();
+  try {
+    await audio.play();
+    await ended;
+  } catch (error) {
+    if (!settled) {
+      settled = true;
+      audio.onended = null;
+      audio.onerror = null;
+      setCancel(null);
+    }
+    throw error instanceof Error ? error : new Error("Playback could not start.");
+  }
 }
 
 export function VoicePlayback() {
