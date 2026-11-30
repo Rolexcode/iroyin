@@ -59,14 +59,31 @@ async function requestNativeVoiceWithRetry(text: string, language: VoiceLanguage
   }
 }
 
-async function prepareVoiceChunks(chunks: string[], language: VoiceLanguage) {
-  const urls: string[] = [];
-  for (let start = 0; start < chunks.length; start += TTS_CONCURRENCY) {
-    const batch = chunks.slice(start, start + TTS_CONCURRENCY);
-    const batchUrls = await Promise.all(batch.map((chunk) => requestNativeVoiceWithRetry(chunk, language)));
-    urls.push(...batchUrls);
-  }
-  return urls;
+function playAudio(audio: HTMLAudioElement, url: string, setCancel: (cancel: (() => void) | null) => void) {
+  return new Promise<void>(async (resolve, reject) => {
+    let settled = false;
+    const cleanup = () => {
+      audio.onended = null;
+      audio.onerror = null;
+      setCancel(null);
+    };
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      error ? reject(error) : resolve();
+    };
+    setCancel(() => finish(new Error("Playback stopped")));
+    audio.onended = () => finish();
+    audio.onerror = () => finish(new Error("This audio segment could not be played."));
+    audio.src = url;
+    audio.load();
+    try {
+      await audio.play();
+    } catch (error) {
+      finish(error instanceof Error ? error : new Error("Playback could not start."));
+    }
+  });
 }
 
 export function VoicePlayback() {
@@ -76,9 +93,12 @@ export function VoicePlayback() {
     let attachedCard: HTMLElement | null = null;
     let disposed = false;
     let playbackRun = 0;
+    let cancelPlayback: (() => void) | null = null;
 
     const stop = () => {
       playbackRun += 1;
+      cancelPlayback?.();
+      cancelPlayback = null;
       if (activeAudio) { activeAudio.pause(); activeAudio.removeAttribute("src"); activeAudio.load(); }
       activeAudio = null;
     };
@@ -115,40 +135,42 @@ export function VoicePlayback() {
         button.disabled = true;
         button.textContent = `Preparing ${name} voice…`;
 
+        const audio = new Audio();
+        activeAudio = audio;
+        audio.preload = "auto";
+        const pending = new Map<number, Promise<string>>();
+        const launch = (index: number) => {
+          const task = requestNativeVoiceWithRetry(chunks[index], language);
+          // Attach a rejection handler immediately; the ordered consumer below still
+          // receives the original rejection when it reaches this segment.
+          void task.catch(() => undefined);
+          pending.set(index, task);
+        };
+
         try {
-          // Intron needs short clips. Keep a small amount of concurrency so long answers
-          // stay reasonably quick without flooding the TTS endpoint with every chunk at once.
-          const urls = await prepareVoiceChunks(chunks, language);
-          if (disposed || run !== playbackRun) return;
+          // Generate a small rolling window. Start speaking as soon as segment one
+          // is ready; later segments continue generating while the current one plays.
+          for (let i = 0; i < Math.min(TTS_CONCURRENCY, chunks.length); i += 1) launch(i);
 
-          const audio = new Audio();
-          activeAudio = audio;
-          audio.preload = "auto";
-          let index = 0;
-
-          const finish = () => {
-            activeAudio = null;
-            button.disabled = false;
-            button.textContent = `▶ Listen in ${name}`;
-          };
-
-          const playCurrent = async () => {
-            if (disposed || run !== playbackRun || index >= urls.length) { if (index >= urls.length) finish(); return; }
-            button.disabled = false;
-            button.textContent = urls.length > 1 ? `■ Stop ${name} voice · ${index + 1}/${urls.length}` : `■ Stop ${name} voice`;
-            audio.src = urls[index];
-            audio.load();
-            await audio.play();
-          };
-
-          audio.onended = () => {
+          for (let index = 0; index < chunks.length; index += 1) {
+            const task = pending.get(index);
+            if (!task) throw new Error("A voice segment was not queued.");
+            const url = await task;
             if (disposed || run !== playbackRun) return;
-            index += 1;
-            if (index >= urls.length) { finish(); return; }
-            void playCurrent().catch(() => { finish(); });
-          };
-          audio.onerror = () => { if (run === playbackRun) finish(); };
-          await playCurrent();
+
+            const nextIndex = index + TTS_CONCURRENCY;
+            if (nextIndex < chunks.length) launch(nextIndex);
+
+            button.disabled = false;
+            button.textContent = `■ Playing ${name} · ${index + 1}/${chunks.length}`;
+            await playAudio(audio, url, (cancel) => { cancelPlayback = cancel; });
+            pending.delete(index);
+            if (disposed || run !== playbackRun) return;
+          }
+
+          activeAudio = null;
+          button.disabled = false;
+          button.textContent = `▶ Listen in ${name}`;
         } catch (error) {
           if (disposed || run !== playbackRun || !button.isConnected) return;
           stop();
