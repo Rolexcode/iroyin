@@ -111,10 +111,12 @@ export function VoicePlayback() {
     let attachedCard: HTMLElement | null = null;
     let disposed = false;
     let playbackRun = 0;
+    let isVoiceActive = false;
     let cancelPlayback: (() => void) | null = null;
 
     const stop = () => {
       playbackRun += 1;
+      isVoiceActive = false;
       cancelPlayback?.();
       cancelPlayback = null;
       if (activeAudio) { activeAudio.pause(); activeAudio.removeAttribute("src"); activeAudio.load(); }
@@ -142,7 +144,7 @@ export function VoicePlayback() {
       attachedCard = card;
 
       button.addEventListener("click", async () => {
-        if (activeAudio && !activeAudio.paused) {
+        if (isVoiceActive) {
           stop();
           button.textContent = `▶ Listen in ${name}`;
           button.disabled = false;
@@ -150,6 +152,7 @@ export function VoicePlayback() {
         }
 
         const run = ++playbackRun;
+        isVoiceActive = true;
         button.disabled = true;
         button.textContent = `Preparing ${name} voice…`;
 
@@ -187,6 +190,7 @@ export function VoicePlayback() {
           }
 
           activeAudio = null;
+          isVoiceActive = false;
           button.disabled = false;
           button.textContent = `▶ Listen in ${name}`;
         } catch (error) {
