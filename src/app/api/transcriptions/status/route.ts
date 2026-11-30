@@ -5,7 +5,7 @@ import { getSaharaStatus } from "@/lib/server/intron";
 
 export const runtime = "nodejs";
 
-const fileIdSchema = z.string().uuid();
+const fileIdSchema = z.string().trim().min(1).max(256);
 
 export async function GET(request: Request) {
   const apiKey = process.env.INTRON_API_KEY;
